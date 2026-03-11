@@ -94,11 +94,11 @@ CHARRANGE struct
 CHARRANGE ends
 
 EDITSTREAM struct
-    dwCookie    dq ?
-    dwError     dd ?
-                dd ?            ; padding
-    pfnCallback dq ?
-EDITSTREAM ends
+    dwCookie    dq ?            ; offset 0,  size 8
+    dwError     dd ?            ; offset 8,  size 4
+                dd ?            ; offset 12, padding
+    pfnCallback dq ?            ; offset 16, size 8
+EDITSTREAM ends                 ; total 24 bytes
 
 FINDTEXTEX struct
     chrg        CHARRANGE <>

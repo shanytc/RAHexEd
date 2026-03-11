@@ -26,7 +26,7 @@
 #define IDM_OPEN        1001
 #define IDM_EXIT        1002
 
-/* --- EDITSTREAM for EM_STREAMIN (matches win64.inc layout) --- */
+/* --- EDITSTREAM for EM_STREAMIN (matches RAHexEd DLL win64.inc layout) --- */
 typedef struct {
     DWORD_PTR dwCookie;
     DWORD     dwError;
