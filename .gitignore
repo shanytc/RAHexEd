@@ -8,8 +8,11 @@
 *.ilk
 *.pdb
 
-# UASM toolchain (vendored binary + zip)
-RAHexEd/uasm/
+# Allow UASM toolchain executables
+!RAHexEd/uasm/**/*.exe
+!RAHexEd/uasm/*.exe
+
+# Redundant zip of uasm folder
 RAHexEd/uasm257_x64.zip
 
 # Editor/IDE project files
