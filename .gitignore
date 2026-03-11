@@ -8,19 +8,24 @@
 *.ilk
 *.pdb
 
-# UASM toolchain (vendored binary)
+# UASM toolchain (vendored binary + zip)
 RAHexEd/uasm/
 RAHexEd/uasm257_x64.zip
 
-# Editor/IDE
+# Editor/IDE project files
 *.rap
 .claude/
 
-# Test artifacts
-TestHost/*.obj
-TestHost/*.ilk
-TestHost/*.pdb
-TestHost/*.exe
-TestHost/*.dll
-TestHost/disasm_out.txt
+# Backup directories
+Bak/
+
+# Library output directory
+Lib/
+
+# Debug / disassembly artifacts
+disasm64.txt
+disasm_out.txt
+RAHexEd/_link64.bat
+
+# Test host build artifacts
 TestHost/vc140.pdb
