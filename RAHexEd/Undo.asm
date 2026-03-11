@@ -30,6 +30,7 @@ ENDIF
 ExpandUndoMem endp
 
 DoUndo proc uses pbx psi pdi,hMem:PARG
+	LOCAL	svChar:DWORD
 IFDEF RAX64
 	mov		hMem, rcx
 ENDIF
@@ -55,9 +56,9 @@ ENDIF
 			mov		[pbx].EDIT.cpMax,esi
 			shr		esi,1
 			invoke GetChar,pbx,esi
-			push	pax
+			mov		svChar,eax
 			invoke PutChar,pbx,esi,addr [pdi+sizeof HEUNDO],1
-			pop		pax
+			mov		eax,svChar
 			mov		[pdi+sizeof HEUNDO],al
 		.elseif al==UNDO_INSERTBLOCK
 			lea		pdi,[pdi+pdx]
@@ -83,6 +84,7 @@ ENDIF
 DoUndo endp
 
 DoRedo proc uses pbx psi pdi,hMem:PARG
+	LOCAL	svChar:DWORD
 IFDEF RAX64
 	mov		hMem, rcx
 ENDIF
@@ -111,9 +113,9 @@ ENDIF
 			mov		[pbx].EDIT.cpMax,esi
 			shr		esi,1
 			invoke GetChar,pbx,esi
-			push	pax
+			mov		svChar,eax
 			invoke PutChar,pbx,esi,addr [pdi+sizeof HEUNDO],1
-			pop		pax
+			mov		eax,svChar
 			mov		[pdi+sizeof HEUNDO],al
 			inc		[pbx].EDIT.cpMin
 			inc		[pbx].EDIT.cpMax
@@ -146,6 +148,7 @@ ENDIF
 DoRedo endp
 
 SaveUndo proc uses pbx psi pdi,hMem:PARG,nFun:DWORD,cp:DWORD,cr:DWORD,cb:DWORD
+	LOCAL	svCnt:DWORD
 IFDEF RAX64
 	mov		hMem, rcx
 	mov		nFun, edx
@@ -186,9 +189,9 @@ ENDIF
 		shr		esi,1
 		add		pdi,sizeof HEUNDO
 		.while ecx
-			push	pcx
+			mov		svCnt,ecx
 			invoke GetChar,pbx,esi
-			pop		pcx
+			mov		ecx,svCnt
 			dec		ecx
 			mov		[pdi],al
 			inc		esi

@@ -8,6 +8,7 @@ SetFont proc uses pbx pdi,hMem:PARG,lpRafont:PARG
 	LOCAL	tm:TEXTMETRIC
 	LOCAL	buffer[4]:BYTE
 	LOCAL	fFixed:DWORD
+	LOCAL	svOldFont:PARG
 IFDEF RAX64
 	mov		hMem, rcx
 	mov		lpRafont, rdx
@@ -22,7 +23,7 @@ ENDIF
 	invoke GetDC,[pbx].EDIT.hwnd
 	mov		hDC,pax
 	invoke SelectObject,hDC,[pbx].EDIT.fnt.hFont
-	push	pax
+	mov		svOldFont,pax
 	mov		dword ptr buffer,'iiii'
 	invoke GetTextExtentPoint32,hDC,addr buffer,4,addr pt
 	mov		eax,pt.x
@@ -39,8 +40,7 @@ ENDIF
 	mov		eax,pt.y
 	add		eax,[pbx].EDIT.fntinfo.linespace
 	mov		[pbx].EDIT.fntinfo.fntht,eax
-	pop		pax
-	invoke SelectObject,hDC,pax
+	invoke SelectObject,hDC,svOldFont
 	invoke ReleaseDC,0,hDC
 	test	[pbx].EDIT.fstyle,HEX_STYLE_NOADDRESS
 	.if ZERO?
@@ -149,9 +149,9 @@ ENDIF
 	mov		pdi,lpAscii
 	or		eax,eax
 	jns		pos
-	mov		byte ptr [edi],'-'
+	mov		byte ptr [pdi],'-'
 	neg		eax
-	inc		edi
+	inc		pdi
   pos:
 	mov		ecx,429496730
 	mov		psi,pdi
@@ -163,18 +163,18 @@ ENDIF
 	add		edx,edx
 	sub		ebx,edx
 	add		bl,'0'
-	mov		[edi],bl
-	inc		edi
+	mov		[pdi],bl
+	inc		pdi
 	or		eax,eax
 	jne		@b
-	mov		byte ptr [edi],al
-	.while esi<edi
-		dec		edi
-		mov		al,[esi]
-		mov		ah,[edi]
-		mov		[edi],al
-		mov		[esi],ah
-		inc		esi
+	mov		byte ptr [pdi],al
+	.while psi<pdi
+		dec		pdi
+		mov		al,[psi]
+		mov		ah,[pdi]
+		mov		[pdi],al
+		mov		[psi],ah
+		inc		psi
 	.endw
 	ret
 

@@ -125,6 +125,12 @@ HexPaint proc uses pbx psi pdi,hWin:HWND
 	LOCAL	save_bottom:DWORD
 	LOCAL	lpBuf:PARG
 	LOCAL	tmpDw:DWORD
+	LOCAL	svOldFont:PARG
+	LOCAL	svOldPen:PARG
+	LOCAL	svLoopY:DWORD
+	LOCAL	svPdi:PARG
+	LOCAL	svDx:DWORD
+	LOCAL	svAx:DWORD
 IFDEF RAX64
 	mov		hWin, rcx
 ENDIF
@@ -172,9 +178,9 @@ ENDIF
 	invoke GetClientRect,hWin,addr rect
 	invoke BeginPaint,hWin,addr ps
 	invoke SelectObject,ps.hdc,[pbx].EDIT.fnt.hFont
-	push	pax
+	mov		svOldFont,pax
 	invoke SelectObject,ps.hdc,[pbx].EDIT.br.hPenSelbar
-	push	pax
+	mov		svOldPen,pax
 	invoke SetBkMode,ps.hdc,TRANSPARENT
 	invoke GlobalLock,[pbx].EDIT.hmem
 	mov		lpMem,pax
@@ -196,7 +202,7 @@ ENDIF
 	xor		edx,edx
 	mov		edi,[psi].HEEDT.nline
 	.while edx<rect.bottom
-		push	pdx
+		mov		svLoopY,edx
 		mov		eax,rect.top
 		.if eax<ps.rcPaint.bottom
 			add		eax,[pbx].EDIT.fntinfo.fntht
@@ -206,7 +212,7 @@ ENDIF
 				mov		rect.bottom,eax
 				invoke FillRect,ps.hdc,addr rect,[pbx].EDIT.br.hBrBck
 				invoke SelectClipRgn,ps.hdc,hRgn
-				push	pdi
+				mov		svPdi,pdi
 				test	[pbx].EDIT.fstyle,HEX_STYLE_NOADDRESS
 				.if ZERO?
 					mov		edi,[pbx].EDIT.dataxp
@@ -227,7 +233,7 @@ ENDIF
 					invoke MoveToEx,ps.hdc,edi,0,NULL
 					invoke LineTo,ps.hdc,edi,rect.bottom
 				.endif
-				pop		pdi
+				mov		pdi,svPdi
 				invoke HexLine,lpMem,[pbx].EDIT.nbytes,edi,addr buffer
 				mov		esi,eax
 				.if eax
@@ -248,25 +254,25 @@ ENDIF
 					sub		edx,cpx
 					.if nHilite
 						.if nLeft
-							push	pdx
+							mov		svDx,edx
 							invoke SetTextColor,ps.hdc,[pbx].EDIT.clr.dtatxtcol
-							pop		pdx
+							mov		edx,svDx
 							mov		eax,nLeft
 							shl		eax,1
 							add		eax,nLeft
-							push	pax
-							push	pdx
+							mov		svAx,eax
+							mov		svDx,edx
 							invoke TextOut,ps.hdc,edx,rect.top,addr buffer[8],eax
-							pop		pcx
-							pop		pax
+							mov		ecx,svDx
+							mov		eax,svAx
 							mov		edx,[pbx].EDIT.fntinfo.fntwt
 							mul		edx
 							mov		edx,ecx
 							add		edx,eax
 						.endif
-						push	pdx
+						mov		svDx,edx
 						invoke SetTextColor,ps.hdc,[pbx].EDIT.clr.seltxtcol
-						pop		pdx
+						mov		edx,svDx
 						mov		eax,nHilite
 						shl		eax,1
 						add		eax,nHilite
@@ -275,20 +281,20 @@ ENDIF
 						add		ecx,nLeft
 						lea		pcx,buffer[pcx+8]
 						mov		lpBuf,pcx
-						push	pax
-						push	pdx
+						mov		svAx,eax
+						mov		svDx,edx
 						invoke TextOut,ps.hdc,edx,rect.top,lpBuf,eax
-						pop		pcx
-						pop		pax
+						mov		ecx,svDx
+						mov		eax,svAx
 						dec		eax
 						mov		edx,[pbx].EDIT.fntinfo.fntwt
 						mul		edx
 						mov		edx,ecx
 						add		edx,eax
 						.if nRight
-							push	pdx
+							mov		svDx,edx
 							invoke SetTextColor,ps.hdc,[pbx].EDIT.clr.dtatxtcol
-							pop		pdx
+							mov		edx,svDx
 							mov		eax,nRight
 							shl		eax,1
 							add		eax,nRight
@@ -304,9 +310,9 @@ ENDIF
 							invoke TextOut,ps.hdc,edx,rect.top,lpBuf,eax
 						.endif
 					.else
-						push	pdx
+						mov		svDx,edx
 						invoke SetTextColor,ps.hdc,[pbx].EDIT.clr.dtatxtcol
-						pop		pdx
+						mov		edx,svDx
 						invoke TextOut,ps.hdc,edx,rect.top,addr buffer[8],47
 					.endif
 					test	[pbx].EDIT.fstyle,HEX_STYLE_NOASCII
@@ -367,18 +373,16 @@ ENDIF
 				mov		rect.bottom,eax
 			.endif
 		.endif
-		pop		pdx
+		mov		edx,svLoopY
 		inc		edi
 		add		edx,[pbx].EDIT.fntinfo.fntht
 		mov		rect.top,edx
 	.endw
 	invoke GlobalUnlock,[pbx].EDIT.hmem
 	;Restore pen
-	pop		pax
-	invoke SelectObject,ps.hdc,pax
+	invoke SelectObject,ps.hdc,svOldPen
 	;Restore font
-	pop		pax
-	invoke SelectObject,ps.hdc,pax
+	invoke SelectObject,ps.hdc,svOldFont
 	invoke DeleteObject,hRgn
 	invoke EndPaint,hWin,addr ps
 	ret
@@ -571,6 +575,8 @@ InvalidateLine endp
 
 InvalidateSelection proc uses pbx psi,hWin:HWND,cpMin:DWORD,cpMax:DWORD
 	LOCAL	rect:RECT
+	LOCAL	svLoopA:DWORD
+	LOCAL	svLoopC:DWORD
 IFDEF RAX64
 	mov		hWin, rcx
 	mov		cpMin, edx
@@ -596,11 +602,10 @@ ENDIF
 		mov		eax,[psi].HEEDT.nline
 	.endif
 	.while eax<=ecx
-		push	pax
-		push	pcx
-		push	pax
+		mov		svLoopA,eax
+		mov		svLoopC,ecx
 		invoke CopyRect,addr rect,addr [psi].HEEDT.rc
-		pop		pax
+		mov		eax,svLoopA
 		sub		eax,[psi].HEEDT.nline
 		mov		ecx,[pbx].EDIT.fntinfo.fntht
 		mul		ecx
@@ -610,12 +615,10 @@ ENDIF
 			mov		rect.bottom,eax
 			invoke InvalidateRect,hWin,addr rect,TRUE
 		.else
-			pop		pax
-			pop		pax
 			.break
 		.endif
-		pop		pcx
-		pop		pax
+		mov		ecx,svLoopC
+		mov		eax,svLoopA
 		inc		eax
 	.endw
 	ret

@@ -65,7 +65,6 @@ WNDCLASSEXA     typedef WNDCLASSEX
 PAINTSTRUCT struct
     hdc         dq ?
     fErase      dd ?
-                dd ?            ; padding
     rcPaint     RECT <>
     fRestore    dd ?
     fIncUpdate  dd ?
@@ -133,9 +132,7 @@ TEXTMETRIC ends
 
 TOOLINFO struct
     cbSize      dd ?
-                dd ?            ; padding
     uFlags      dd ?
-                dd ?            ; padding
     hWnd        dq ?
     uId         dq ?
     rect_       RECT <>

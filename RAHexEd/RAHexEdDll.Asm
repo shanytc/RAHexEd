@@ -144,7 +144,4 @@ ENDIF
 
 GetDefEx endp
 
-IFNDEF RAX64
 End DllEntry
-ENDIF
-End

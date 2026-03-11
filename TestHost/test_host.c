@@ -34,10 +34,18 @@ typedef struct {
     DWORD (CALLBACK *pfnCallback)(DWORD_PTR, LPBYTE, LONG, LONG*);
 } HEXEDITSTREAM;
 
+/* --- HEFONT for HEM_SETFONT (matches RAHexEd.Inc) --- */
+typedef struct {
+    void *hFont;
+    void *hLnrFont;
+} HEFONT;
+
 /* --- Globals --- */
 static HWND   g_hHexEd;
 static HMENU  g_hMenu;
 static HMODULE g_hDll;
+static HFONT  g_hFont;
+static HFONT  g_hLnrFont;
 
 static const char CLASS_NAME[]   = "TestHostWnd";
 static const char HEXED_CLASS[]  = "RAHEXEDIT";
@@ -123,6 +131,18 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
                 "CreateWindowEx(\"%s\") failed.\nGetLastError() = %lu",
                 HEXED_CLASS, GetLastError());
             MessageBoxA(hWnd, buf, "Error", MB_ICONERROR);
+        } else {
+            /* Create monospace fonts and send HEM_SETFONT */
+            HEFONT hf;
+            g_hFont = CreateFontA(-14, 0, 0, 0, FW_NORMAL, 0, 0, 0,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                DEFAULT_QUALITY, FIXED_PITCH | FF_MODERN, "Courier New");
+            g_hLnrFont = CreateFontA(-12, 0, 0, 0, FW_NORMAL, 0, 0, 0,
+                DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                DEFAULT_QUALITY, FIXED_PITCH | FF_MODERN, "Courier New");
+            hf.hFont    = g_hFont;
+            hf.hLnrFont = g_hLnrFont;
+            SendMessage(g_hHexEd, HEM_SETFONT, 0, (LPARAM)&hf);
         }
         return 0;
 
@@ -143,6 +163,8 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
         break;
 
     case WM_DESTROY:
+        if (g_hFont)    DeleteObject(g_hFont);
+        if (g_hLnrFont) DeleteObject(g_hLnrFont);
         PostQuitMessage(0);
         return 0;
     }

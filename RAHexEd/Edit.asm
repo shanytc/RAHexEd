@@ -83,9 +83,11 @@ ENDIF
 	invoke GlobalLock,[pbx].EDIT.hmem
 	mov		lpMem,pax
 	mov		psi,pax
-	add		esi,[pbx].EDIT.nbytes
+	mov		eax,[pbx].EDIT.nbytes
+	add		psi,pax
 	mov		pdi,psi
-	add		edi,nChars
+	mov		eax,nChars
+	add		pdi,pax
 	mov		ecx,[pbx].EDIT.nbytes
 	inc		ecx
 	sub		ecx,ncp
@@ -129,7 +131,8 @@ ENDIF
 	mov		lpMem,pax
 	add		pdi,pax
 	mov		psi,pdi
-	add		esi,nChars
+	mov		eax,nChars
+	add		psi,pax
 	mov		ecx,[pbx].EDIT.nbytes
 	add		pcx,lpMem
 	sub		pcx,psi
@@ -281,6 +284,15 @@ ENDIF
   @@:
 	mov		psi,lParam
 	mov		[psi].EDITSTREAM.dwError,0
+IFDEF RAX64
+	lea		r9,dwRead
+	mov		r8d,MAXSTREAM
+	mov		rdx,hCMem
+	mov		rcx,[psi].EDITSTREAM.dwCookie
+	mov		rax,[psi].EDITSTREAM.pfnCallback
+	call	rax
+ELSE
+	mov		psi,lParam
 	lea		pax,dwRead
 	push	pax
 	mov		eax,MAXSTREAM
@@ -290,6 +302,7 @@ ENDIF
 	push	pax
 	mov		pax,[psi].EDITSTREAM.pfnCallback
 	call	pax
+ENDIF
 	or		eax,eax
 	jne		@f
 	.if dwRead
@@ -309,6 +322,7 @@ StreamIn endp
 StreamOut proc uses pbx psi pdi,hMem:PARG,lParam:PARG
 	LOCAL	dwWrite:DWORD
 	LOCAL	hCMem:PARG
+	LOCAL	svCnt:DWORD
 IFDEF RAX64
 	mov		hMem, rcx
 	mov		lParam, rdx
@@ -325,6 +339,14 @@ ENDIF
 	je		@f
 	mov		pdx,lParam
 	mov		[pdx].EDITSTREAM.dwError,0
+IFDEF RAX64
+	mov		r8d,ecx
+	mov		rax,[pdx].EDITSTREAM.pfnCallback
+	mov		rcx,[pdx].EDITSTREAM.dwCookie
+	mov		rdx,hCMem
+	lea		r9,dwWrite
+	call	rax
+ELSE
 	lea		pax,dwWrite
 	push	pax
 	push	pcx
@@ -333,6 +355,7 @@ ENDIF
 	push	pax
 	mov		pax,[pdx].EDITSTREAM.pfnCallback
 	call	pax
+ENDIF
 	or		eax,eax
 	je		@b
   @@:
@@ -352,9 +375,9 @@ FillCMem:
 		inc		esi
 		inc		pdi
 	.endw
-	push	pcx
+	mov		svCnt,ecx
 	invoke GlobalUnlock,[pbx].EDIT.hmem
-	pop		pcx
+	mov		ecx,svCnt
 	retn
 
 StreamOut endp

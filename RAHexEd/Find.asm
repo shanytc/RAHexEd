@@ -5,6 +5,7 @@ FindTextUp proc uses pbx psi pdi,hMem:PARG,lpText:PARG,len:DWORD,cpMin:DWORD,cpM
 	LOCAL	lpMem:PARG
 	LOCAL	cpMinP:PARG
 	LOCAL	cpMaxP:PARG
+	LOCAL	svResult:PARG
 IFDEF RAX64
 	mov		hMem, rcx
 	mov		lpText, rdx
@@ -50,9 +51,9 @@ ENDIF
 		sub		pax,lpMem
 		shl		eax,1
 	.endif
-	push	pax
+	mov		svResult,pax
 	invoke GlobalUnlock,[pbx].EDIT.hmem
-	pop		pax
+	mov		pax,svResult
 	ret
 
 Compare:
@@ -77,6 +78,7 @@ FindTextDown proc uses pbx psi pdi,hMem:PARG,lpText:PARG,len:DWORD,cpMin:DWORD,c
 	LOCAL	lpMem:PARG
 	LOCAL	cpMinP:PARG
 	LOCAL	cpMaxP:PARG
+	LOCAL	svResult:PARG
 IFDEF RAX64
 	mov		hMem, rcx
 	mov		lpText, rdx
@@ -121,9 +123,9 @@ ENDIF
 		sub		pax,lpMem
 		shl		eax,1
 	.endif
-	push	pax
+	mov		svResult,pax
 	invoke GlobalUnlock,[pbx].EDIT.hmem
-	pop		pax
+	mov		pax,svResult
 	ret
 
 Compare:

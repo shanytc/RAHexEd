@@ -1655,7 +1655,7 @@ ENDIF
 		;wParam=SF_TEXT
 		;lParam=lpStream
 		invoke GetCursor
-		push	pax
+		mov		svPtr,pax
 		invoke LoadCursor,0,IDC_WAIT
 		invoke SetCursor,pax
 		invoke StreamIn,pbx,lParam
@@ -1667,8 +1667,7 @@ ENDIF
 		mov		[pbx].EDIT.cpx,eax
 		invoke InvalidateRect,[pbx].EDIT.edta.hwnd,NULL,FALSE
 		invoke InvalidateRect,[pbx].EDIT.edtb.hwnd,NULL,FALSE
-		pop		pax
-		invoke SetCursor,pax
+		invoke SetCursor,svPtr
 		invoke SelChange,pbx,SEL_TEXT
 		xor		eax,eax
 		jmp		Ex
@@ -1676,12 +1675,11 @@ ENDIF
 		;wParam=SF_TEXT
 		;lParam=lpStream
 		invoke GetCursor
-		push	pax
+		mov		svPtr,pax
 		invoke LoadCursor,0,IDC_WAIT
 		invoke SetCursor,pax
 		invoke StreamOut,pbx,lParam
-		pop		pax
-		invoke SetCursor,pax
+		invoke SetCursor,svPtr
 		xor		eax,eax
 		jmp		Ex
 	.elseif eax==EM_GETMODIFY
@@ -1925,7 +1923,7 @@ ENDIF
 		xor		eax,eax
 		jmp		Ex
 	.elseif eax==WM_SIZE
-		push	pdi
+		mov		svPtr,pdi
 		invoke GetWindowLongAuto,hWin,GWL_STYLE
 		mov		[pbx].EDIT.fstyle,eax
 		invoke GetClientRect,hWin,addr [pbx].EDIT.rc
@@ -1990,7 +1988,7 @@ ENDIF
 			invoke MoveWindow,[pbx].EDIT.hgrip,0,0,0,0,TRUE
 			invoke MoveWindow,[pbx].EDIT.hnogrip,0,0,0,0,TRUE
 		.endif
-		pop		pdi
+		mov		pdi,svPtr
 	.elseif eax==WM_HSCROLL
 		mov		sinf.cbSize,sizeof sinf
 		mov		sinf.fMask,SIF_ALL
