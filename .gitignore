@@ -1,0 +1,26 @@
+# Build outputs
+*.obj
+*.res
+*.exp
+*.lib
+*.dll
+*.exe
+*.ilk
+*.pdb
+
+# UASM toolchain (vendored binary)
+RAHexEd/uasm/
+RAHexEd/uasm257_x64.zip
+
+# Editor/IDE
+*.rap
+.claude/
+
+# Test artifacts
+TestHost/*.obj
+TestHost/*.ilk
+TestHost/*.pdb
+TestHost/*.exe
+TestHost/*.dll
+TestHost/disasm_out.txt
+TestHost/vc140.pdb
