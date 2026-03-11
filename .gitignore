@@ -8,10 +8,6 @@
 *.ilk
 *.pdb
 
-# Allow UASM toolchain executables
-!RAHexEd/uasm/**/*.exe
-!RAHexEd/uasm/*.exe
-
 # Redundant zip of uasm folder
 RAHexEd/uasm257_x64.zip
 
